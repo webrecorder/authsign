@@ -106,7 +106,7 @@ def get_cert_subject_name(cert: x509.Certificate) -> str:
 
 
 def get_fingerprint(cert: x509.Certificate) -> str:
-    """Get the cert fingerprint as SHA-384 hex string"""
+    """Get the cert fingerprint as SHA-256 hex string"""
     return binascii.b2a_hex(cert.fingerprint(hashes.SHA256())).decode("ascii")
 
 
@@ -151,9 +151,17 @@ def verify(data: str, signature: str, public_key: PublicKeyTypes) -> bool:
     """Verify signature (base64-encoded DER) with public key"""
     try:
         assert isinstance(public_key, ec.EllipticCurvePublicKey)
+
+        if isinstance(public_key.curve, ec.SECP256R1):
+            hash_alg = hashes.SHA256()
+        elif isinstance(public_key.curve, ec.SECP384R1):
+            hash_alg = hashes.SHA384()
+        else:
+            raise ValueError(f"Unsupported curve: {public_key.curve.name}")
+
         sig_bytes = base64.b64decode(signature)
         data_str = data.encode("ascii")
-        public_key.verify(sig_bytes, data_str, ec.ECDSA(hashes.SHA384()))
+        public_key.verify(sig_bytes, data_str, ec.ECDSA(hash_alg))
         return True
     except Exception:
         debug_error(traceback.format_exc())
