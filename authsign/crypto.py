@@ -156,8 +156,10 @@ def verify(data: str, signature: str, public_key: PublicKeyTypes) -> bool:
 
         if isinstance(public_key.curve, ec.SECP256R1):
             hash_alg = hashes.SHA256()
+            print("sha256")
         elif isinstance(public_key.curve, ec.SECP384R1):
             hash_alg = hashes.SHA384()
+            print("sha384")
         else:
             raise ValueError(f"Unsupported curve: {public_key.curve.name}")
 
@@ -166,6 +168,7 @@ def verify(data: str, signature: str, public_key: PublicKeyTypes) -> bool:
         public_key.verify(sig_bytes, data_str, ec.ECDSA(hash_alg))
         return True
     except Exception:
+        print("bytes", len(sig_bytes))
         debug_error(traceback.format_exc())
         return False
 
