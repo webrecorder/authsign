@@ -36,7 +36,7 @@ CSR = x509.CertificateSigningRequest
 
 def create_ecdsa_private_key() -> ec.EllipticCurvePrivateKey:
     """Get ECDSA Key"""
-    return ec.generate_private_key(ec.SECP256R1(), default_backend())
+    return ec.generate_private_key(ec.SECP384R1())
 
 
 def create_csr(
@@ -51,7 +51,7 @@ def create_csr(
         )
     )
 
-    return builder.sign(private_key, hashes.SHA256(), backend=default_backend())
+    return builder.sign(private_key, hashes.SHA384(), backend=default_backend())
 
 
 def get_as_pem(csr_or_cert: x509.CertificateSigningRequest | x509.Certificate) -> bytes:
@@ -77,7 +77,7 @@ def create_signed_cert(
         .not_valid_after(end_date)
     )
 
-    return builder.sign(private_ca_key, hashes.SHA256())
+    return builder.sign(private_ca_key, hashes.SHA384())
 
 
 def load_cert(cert_pem: bytes) -> x509.Certificate:
@@ -106,8 +106,8 @@ def get_cert_subject_name(cert: x509.Certificate) -> str:
 
 
 def get_fingerprint(cert: x509.Certificate) -> str:
-    """Get the cert fingerprint as SHA-256 hex string"""
-    return binascii.b2a_hex(cert.fingerprint(hashes.SHA256())).decode("ascii")
+    """Get the cert fingerprint as SHA-384 hex string"""
+    return binascii.b2a_hex(cert.fingerprint(hashes.SHA384())).decode("ascii")
 
 
 def get_public_key_pem(public_key: CertificatePublicKeyTypes) -> bytes:
@@ -143,7 +143,7 @@ def load_public_key(pem_data: bytes) -> PublicKeyTypes:
 
 def sign(data: str, private_key: ec.EllipticCurvePrivateKey) -> str:
     """Sign with private_key, return base64-encoded DER"""
-    data_bytes = private_key.sign(data.encode("ascii"), ec.ECDSA(hashes.SHA256()))
+    data_bytes = private_key.sign(data.encode("ascii"), ec.ECDSA(hashes.SHA384()))
     return base64.b64encode(data_bytes).decode("ascii")
 
 
@@ -153,7 +153,7 @@ def verify(data: str, signature: str, public_key: PublicKeyTypes) -> bool:
         assert isinstance(public_key, ec.EllipticCurvePublicKey)
         sig_bytes = base64.b64decode(signature)
         data_str = data.encode("ascii")
-        public_key.verify(sig_bytes, data_str, ec.ECDSA(hashes.SHA256()))
+        public_key.verify(sig_bytes, data_str, ec.ECDSA(hashes.SHA384()))
         return True
     except Exception:
         debug_error(traceback.format_exc())
