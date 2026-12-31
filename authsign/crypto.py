@@ -170,7 +170,6 @@ def verify(data: str, signature: str, public_key: PublicKeyTypes) -> bool:
         public_key.verify(sig_bytes, data_str, ec.ECDSA(get_hash_for_key(public_key)))
         return True
     except Exception:
-        print("bytes", len(sig_bytes))
         debug_error(traceback.format_exc())
         return False
 
