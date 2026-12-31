@@ -107,7 +107,7 @@ def get_cert_subject_name(cert: x509.Certificate) -> str:
 
 def get_fingerprint(cert: x509.Certificate) -> str:
     """Get the cert fingerprint as SHA-384 hex string"""
-    return binascii.b2a_hex(cert.fingerprint(hashes.SHA384())).decode("ascii")
+    return binascii.b2a_hex(cert.fingerprint(hashes.SHA256())).decode("ascii")
 
 
 def get_public_key_pem(public_key: CertificatePublicKeyTypes) -> bytes:
