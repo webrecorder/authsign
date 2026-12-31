@@ -152,6 +152,8 @@ def verify(data: str, signature: str, public_key: PublicKeyTypes) -> bool:
     try:
         assert isinstance(public_key, ec.EllipticCurvePublicKey)
 
+        hash_alg: hashes.HashAlgorithm
+
         if isinstance(public_key.curve, ec.SECP256R1):
             hash_alg = hashes.SHA256()
         elif isinstance(public_key.curve, ec.SECP384R1):
