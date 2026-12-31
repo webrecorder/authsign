@@ -36,7 +36,7 @@ CSR = x509.CertificateSigningRequest
 
 def create_ecdsa_private_key() -> ec.EllipticCurvePrivateKey:
     """Get ECDSA Key"""
-    return ec.generate_private_key(ec.SECP256R1(), default_backend())
+    return ec.generate_private_key(ec.SECP384R1())
 
 
 def create_csr(
@@ -51,7 +51,7 @@ def create_csr(
         )
     )
 
-    return builder.sign(private_key, hashes.SHA256(), backend=default_backend())
+    return builder.sign(private_key, get_hash_for_key(private_key))
 
 
 def get_as_pem(csr_or_cert: x509.CertificateSigningRequest | x509.Certificate) -> bytes:
@@ -77,7 +77,7 @@ def create_signed_cert(
         .not_valid_after(end_date)
     )
 
-    return builder.sign(private_ca_key, hashes.SHA256())
+    return builder.sign(private_ca_key, get_hash_for_key(private_ca_key))
 
 
 def load_cert(cert_pem: bytes) -> x509.Certificate:
@@ -141,9 +141,22 @@ def load_public_key(pem_data: bytes) -> PublicKeyTypes:
     return serialization.load_pem_public_key(pem_data, backend=default_backend())
 
 
+def get_hash_for_key(
+    key: ec.EllipticCurvePrivateKey | ec.EllipticCurvePublicKey,
+) -> hashes.SHA256 | hashes.SHA384:
+    """get new hash algo for given key"""
+    if isinstance(key.curve, ec.SECP256R1):
+        return hashes.SHA256()
+    if isinstance(key.curve, ec.SECP384R1):
+        return hashes.SHA384()
+    raise ValueError(f"Unsupported elliptic curve: {key.curve.name}")
+
+
 def sign(data: str, private_key: ec.EllipticCurvePrivateKey) -> str:
     """Sign with private_key, return base64-encoded DER"""
-    data_bytes = private_key.sign(data.encode("ascii"), ec.ECDSA(hashes.SHA256()))
+    data_bytes = private_key.sign(
+        data.encode("ascii"), ec.ECDSA(get_hash_for_key(private_key))
+    )
     return base64.b64encode(data_bytes).decode("ascii")
 
 
@@ -151,9 +164,10 @@ def verify(data: str, signature: str, public_key: PublicKeyTypes) -> bool:
     """Verify signature (base64-encoded DER) with public key"""
     try:
         assert isinstance(public_key, ec.EllipticCurvePublicKey)
+
         sig_bytes = base64.b64decode(signature)
         data_str = data.encode("ascii")
-        public_key.verify(sig_bytes, data_str, ec.ECDSA(hashes.SHA256()))
+        public_key.verify(sig_bytes, data_str, ec.ECDSA(get_hash_for_key(public_key)))
         return True
     except Exception:
         debug_error(traceback.format_exc())

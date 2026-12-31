@@ -37,10 +37,7 @@ jobs:
         run: uv run mypy --install-types --non-interactive --check-untyped-defs authsign
 
       - name: run pebble in background
-        run: docker run -e PEBBLE_WFE_NONCEREJECT=0 -d --network "host" ghcr.io/letsencrypt/pebble:latest
-
-      - name: add custom domain to /etc/hosts
-        run: echo "127.0.0.1 localhost.test" | sudo tee -a /etc/hosts
+        run: docker run -e PEBBLE_WFE_NONCEREJECT=0 --add-host=testhost.internal:host-gateway -d -p 15000:15000 -p 14000:14000 ghcr.io/letsencrypt/pebble:latest
 
       - name: run tests
-        run: uv run py.test --domain localhost.test --maxfail 1
+        run: uv run py.test --domain testhost.internal --maxfail 1
